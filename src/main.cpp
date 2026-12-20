@@ -1,16 +1,27 @@
 #include <iostream>
+#include <vector>
+#include <limits>
 #include "menu.h"
+#include "item.h"
 
 using namespace std;
 
 int main() {
 
     int choice;
+    vector<Item> items;
 
     do {
         showMenu();
 
-        cin >> choice;
+        if (!(cin >> choice)) {
+            cout << "\nInvalid input! Please enter a number.\n";
+
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+            continue;
+        }
 
         switch (choice) {
 
@@ -23,7 +34,7 @@ int main() {
                 break;
 
             case 3:
-                cout << "\nView All Items selected.\n";
+                viewAllItems(items);
                 break;
 
             case 4:
@@ -43,7 +54,7 @@ int main() {
                 break;
 
             default:
-                cout << "\nInvalid option! Please try again.\n";
+                cout << "\nInvalid option! Please choose between 1 and 7.\n";
         }
 
     } while (choice != 7);

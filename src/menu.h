@@ -1,6 +1,10 @@
 #ifndef MENU_H
 #define MENU_H
 
-void showMenu();
+#include <vector>
+#include "item.h"
 
-#endif  
+void showMenu();
+void viewAllItems(const std::vector<Item>& items);
+
+#endif
