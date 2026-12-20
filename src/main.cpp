@@ -25,6 +25,23 @@ int main() {
 
         switch (choice) {
 
+            case 0: {
+                char confirm;
+
+                cout << "\nAre you sure you want to exit? (y/n): ";
+                cin >> confirm;
+
+                if (confirm == 'y' || confirm == 'Y') {
+                cout << "\nThank you for using Lost & Found System!\n";
+                choice = 0;
+                }
+                else {
+                    choice = -1;
+                }
+
+                break;
+            }
+
             case 1:
                 cout << "\nReport Lost Item selected.\n";
                 break;
@@ -49,15 +66,11 @@ int main() {
                 cout << "\nMark Item as Returned selected.\n";
                 break;
 
-            case 7:
-                cout << "\nThank you for using Lost & Found System!\n";
-                break;
-
             default:
-                cout << "\nInvalid option! Please choose between 1 and 7.\n";
+                cout << "\nInvalid option! Please choose between 0 and 6.\n";
         }
 
-    } while (choice != 7);
+    } while (choice != 0);
 
     return 0;
 }
