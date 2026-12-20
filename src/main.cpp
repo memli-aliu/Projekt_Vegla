@@ -4,12 +4,34 @@
 #include "menu.h"
 #include "item.h"
 
+// Integration contract for Person 2 (item management).
+// These functions operate on the shared collection so the menu and storage
+// layer always see the same items. Keep these declarations in item_management.h
+// when that module is added.
+void reportLostItem(std::vector<Item>& items);
+void reportFoundItem(std::vector<Item>& items);
+void searchItems(const std::vector<Item>& items);
+void filterItemsByCategory(const std::vector<Item>& items);
+void markItemAsReturned(std::vector<Item>& items);
+
+// Integration contract for Person 3 (storage). The storage module should
+// load/save this same vector and use the agreed data/items.txt path.
+bool loadItems(std::vector<Item>& items, const std::string& filename);
+bool saveItems(const std::vector<Item>& items, const std::string& filename);
+
 using namespace std;
 
 int main() {
 
     int choice;
     vector<Item> items;
+    const string dataFile = "data/items.txt";
+
+    // Load once before the menu; preserve in-memory operation if the file is
+    // missing or unreadable (for example, on the first run).
+    if (!loadItems(items, dataFile)) {
+        cout << "Could not load saved items. Starting with an empty list.\n";
+    }
 
     do {
         showMenu();
@@ -43,11 +65,17 @@ int main() {
             }
 
             case 1:
-                cout << "\nReport Lost Item selected.\n";
+                reportLostItem(items);
+                if (!saveItems(items, dataFile)) {
+                    cout << "Could not save item data.\n";
+                }
                 break;
 
             case 2:
-                cout << "\nReport Found Item selected.\n";
+                reportFoundItem(items);
+                if (!saveItems(items, dataFile)) {
+                    cout << "Could not save item data.\n";
+                }
                 break;
 
             case 3:
@@ -55,15 +83,18 @@ int main() {
                 break;
 
             case 4:
-                cout << "\nSearch Items selected.\n";
+                searchItems(items);
                 break;
 
             case 5:
-                cout << "\nFilter by Category selected.\n";
+                filterItemsByCategory(items);
                 break;
 
             case 6:
-                cout << "\nMark Item as Returned selected.\n";
+                markItemAsReturned(items);
+                if (!saveItems(items, dataFile)) {
+                    cout << "Could not save item data.\n";
+                }
                 break;
 
             default:
@@ -71,6 +102,11 @@ int main() {
         }
 
     } while (choice != 0);
+
+    // Save on exit as a final safeguard for changes made during the session.
+    if (!saveItems(items, dataFile)) {
+        cout << "Could not save item data before exit.\n";
+    }
 
     return 0;
 }
