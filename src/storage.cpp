@@ -1,5 +1,5 @@
 return;
-    }
+} 
 
     items.clear();
 
