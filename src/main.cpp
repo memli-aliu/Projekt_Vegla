@@ -1,23 +1,12 @@
+#include <fstream>
 #include <iostream>
 #include <vector>
 #include <limits>
 #include "menu.h"
 #include "item.h"
+#include "item_management.h"
+#include "storage.h"
 
-// Integration contract for Person 2 (item management).
-// These functions operate on the shared collection so the menu and storage
-// layer always see the same items. Keep these declarations in item_management.h
-// when that module is added.
-void reportLostItem(std::vector<Item>& items);
-void reportFoundItem(std::vector<Item>& items);
-void searchItems(const std::vector<Item>& items);
-void filterItemsByCategory(const std::vector<Item>& items);
-void markItemAsReturned(std::vector<Item>& items);
-
-// Integration contract for Person 3 (storage). The storage module should
-// load/save this same vector and use the agreed data/items.txt path.
-bool loadItems(std::vector<Item>& items, const std::string& filename);
-bool saveItems(const std::vector<Item>& items, const std::string& filename);
 
 using namespace std;
 
@@ -27,16 +16,25 @@ int main() {
     vector<Item> items;
     const string dataFile = "data/items.txt";
 
-    // Load once before the menu; preserve in-memory operation if the file is
-    // missing or unreadable (for example, on the first run).
+    // A missing file is a normal first run. A file that exists but will not load
+    // must stop the program, or saving would overwrite it with an empty list.
     if (!loadItems(items, dataFile)) {
-        cout << "Could not load saved items. Starting with an empty list.\n";
+        if (ifstream(dataFile)) {
+            cout << "Could not load " << dataFile
+                 << ". Fix or move the file, then run again.\n";
+            return 1;
+        }
+        cout << "No saved items found. Starting with an empty list.\n";
     }
 
     do {
         showMenu();
 
         if (!(cin >> choice)) {
+            if (cin.eof()) {
+                break;
+            }
+
             cout << "\nInvalid input! Please enter a number.\n";
 
             cin.clear();
@@ -48,7 +46,7 @@ int main() {
         switch (choice) {
 
             case 0: {
-                char confirm;
+                char confirm = 'n';
 
                 cout << "\nAre you sure you want to exit? (y/n): ";
                 cin >> confirm;
@@ -65,14 +63,14 @@ int main() {
             }
 
             case 1:
-                reportLostItem(items);
+                addLostItem(items);
                 if (!saveItems(items, dataFile)) {
                     cout << "Could not save item data.\n";
                 }
                 break;
 
             case 2:
-                reportFoundItem(items);
+                addFoundItem(items);
                 if (!saveItems(items, dataFile)) {
                     cout << "Could not save item data.\n";
                 }
@@ -87,11 +85,11 @@ int main() {
                 break;
 
             case 5:
-                filterItemsByCategory(items);
+                filterByCategory(items);
                 break;
 
             case 6:
-                markItemAsReturned(items);
+                markAsReturned(items);
                 if (!saveItems(items, dataFile)) {
                     cout << "Could not save item data.\n";
                 }
@@ -110,3 +108,6 @@ int main() {
 
     return 0;
 }
+
+
+
