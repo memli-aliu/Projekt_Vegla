@@ -36,6 +36,20 @@ g++ -std=c++17 src/main.cpp src/menu.cpp src/item_management.cpp src/storage.cpp
 ./lostfound
 ```
 
+## Si përdoret
+
+Pas nisjes shfaqet menuja. Shkruaj numrin e opsionit dhe shtyp Enter:
+
+| Opsioni | Veprimi |
+|---|---|
+| 1 | Raporto send të humbur |
+| 2 | Raporto send të gjetur |
+| 3 | Shfaq të gjitha sendet |
+| 4 | Kërko sende |
+| 5 | Filtro sipas kategorisë |
+| 6 | Shëno sendin si të kthyer |
+| 0 | Dil (kërkon konfirmim me y/n) |
+
 ## Si të kontribuosh
 
 1. Merr ndryshimet e fundit: `git pull`
